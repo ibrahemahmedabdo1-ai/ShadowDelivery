@@ -10,7 +10,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with: { distribution: temurin, java-version: '21' }
       - name: Create Android scaffolding and apply release config
         run: |
           [ -d android ] || flutter create --platforms=android --org com.shadowdelivery --project-name shadow_delivery .
