@@ -8,9 +8,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+        with: { channel: stable, flutter-version: '3.29.3', cache: true }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+        with: { distribution: temurin, java-version: '17' }
       - name: Create Android scaffolding and apply release config
         run: |
           [ -d android ] || flutter create --platforms=android --org com.shadowdelivery --project-name shadow_delivery .
@@ -18,11 +18,10 @@ jobs:
       - run: flutter pub get
       - name: Verify 99 levels (bot playthrough)
         run: dart run tool/validate_levels.dart
-        continue-on-error: true
-      - name: Analyze and test (reported, does not block the APKs)
+      - name: Analyze and test
         run: |
-          flutter analyze || echo "::warning::flutter analyze reported issues"
-          flutter test || echo "::warning::flutter test reported failures"
+          flutter analyze
+          flutter test
       - name: Restore upload key (only if secrets are set)
         env: { KS: "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}", KP: "${{ secrets.KEY_PROPERTIES }}" }
         run: |
