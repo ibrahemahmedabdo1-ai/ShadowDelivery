@@ -35,7 +35,7 @@ if "key.properties" not in g:
     buildTypes {'''
     g = g.replace("    buildTypes {", signing, 1)
     g = re.sub(r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
-               'signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")\n            isMinifyEnabled = true\n            isShrinkResources = true\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")', g)
+               'signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")\n            isMinifyEnabled = false\n            isShrinkResources = false\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")', g)
     gradle.write_text(g)
     print("patched", gradle)
 (root / "app" / "proguard-rules.pro").write_text("-keep class io.flutter.** { *; }\n-keep class com.google.android.gms.ads.** { *; }\n")
