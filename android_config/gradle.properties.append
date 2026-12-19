@@ -1,0 +1,2 @@
+# Append to android/gradle.properties. Replace with your REAL AdMob *app* id before release (not a secret).
+ADMOB_APP_ID=ca-app-pub-3940256099942544~3347511713

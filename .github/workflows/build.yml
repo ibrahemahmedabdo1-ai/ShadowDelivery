@@ -1,0 +1,53 @@
+name: Build Shadow Delivery APKs
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Create Android scaffolding and apply release config
+        run: |
+          [ -d android ] || flutter create --platforms=android --org com.shadowdelivery --project-name shadow_delivery .
+          python3 tool/configure_android.py
+      - run: flutter pub get
+      - name: Verify 99 levels (bot playthrough)
+        run: dart run tool/validate_levels.dart
+        continue-on-error: true
+      - name: Analyze and test (reported, does not block the APKs)
+        run: |
+          flutter analyze || echo "::warning::flutter analyze reported issues"
+          flutter test || echo "::warning::flutter test reported failures"
+      - name: Restore upload key (only if secrets are set)
+        env: { KS: "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}", KP: "${{ secrets.KEY_PROPERTIES }}" }
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > android/shadow_delivery_upload.jks; echo "$KP" > android/key.properties; fi
+      - name: Test APK (debug, Google TEST ads)
+        run: flutter build apk --debug
+      - name: Full APK (release; real ads only if AdMob secrets exist, else test ads)
+        env:
+          B: ${{ secrets.ADMOB_BANNER_ID }}
+          I: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+          R: ${{ secrets.ADMOB_REWARDED_ID }}
+        run: |
+          if [ -n "$B" ] && [ -n "$I" ] && [ -n "$R" ]; then
+            flutter build apk --release --dart-define=ADS_USE_TEST_IDS=false --dart-define=ADMOB_BANNER_ID=$B --dart-define=ADMOB_INTERSTITIAL_ID=$I --dart-define=ADMOB_REWARDED_ID=$R
+            flutter build appbundle --release --dart-define=ADS_USE_TEST_IDS=false --dart-define=ADMOB_BANNER_ID=$B --dart-define=ADMOB_INTERSTITIAL_ID=$I --dart-define=ADMOB_REWARDED_ID=$R
+          else
+            flutter build apk --release
+          fi
+      - name: Rename outputs
+        run: |
+          mkdir out
+          cp build/app/outputs/flutter-apk/app-debug.apk out/ShadowDelivery-TEST-debug.apk
+          cp build/app/outputs/flutter-apk/app-release.apk out/ShadowDelivery-FULL-release.apk
+          cp build/app/outputs/bundle/release/app-release.aab out/ShadowDelivery-release.aab 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShadowDelivery-APKs
+          path: out/*

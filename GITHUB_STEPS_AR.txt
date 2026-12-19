@@ -1,0 +1,13 @@
+خطوات الرفع واستلام الـ APK
+1) أنشئ مستودع جديد على GitHub (فارغ).
+2) ارفع محتويات هذا الفولدر كلها (بما فيها مجلد .github) إلى الفرع main.
+   - من الموقع: Add file > Upload files، أو من الطرفية: git init && git add . && git commit -m init && git push
+   - تأكد أن مجلد .github/workflows ظهر في المستودع.
+3) افتح تبويب Actions > Build Shadow Delivery APKs وانتظر (حوالي 8-12 دقيقة).
+4) افتح التشغيل الناجح > Artifacts > ShadowDelivery-APKs، ونزّل الملفين:
+   - ShadowDelivery-TEST-debug.apk  (تجريبي، إعلانات Google الاختبارية)
+   - ShadowDelivery-FULL-release.apk (كامل، Release)
+ملاحظات:
+- الـ APK الكامل يستخدم إعلانات اختبارية حتى تضيف أسرار المستودع ADMOB_BANNER_ID و ADMOB_INTERSTITIAL_ID و ADMOB_REWARDED_ID.
+- بدون أسرار التوقيع (UPLOAD_KEYSTORE_BASE64 و KEY_PROPERTIES) يُوقَّع بمفتاح debug، وهو يصلح للتثبيت المباشر فقط وليس لـ Google Play.
+- الكود لم يُترجم عندي، فإن فشل البناء أرسل لي نص الخطأ من Actions وأصلحه.

@@ -1,0 +1,12 @@
+.dart_tool/
+build/
+.flutter-plugins*
+*.iml
+.idea/
+# Signing secrets - NEVER commit
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
+*.jks
+*.keystore
+local.properties
