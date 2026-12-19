@@ -11,24 +11,35 @@ jobs:
         with: { channel: stable, cache: true }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
+      - name: Show build toolchain
+        run: |
+          flutter --version
+          java -version
       - name: Create Android scaffolding and apply release config
         run: |
           [ -d android ] || flutter create --platforms=android --org com.shadowdelivery --project-name shadow_delivery .
           python3 tool/configure_android.py
-      - run: flutter pub get
+      - name: Resolve dependencies
+        run: flutter pub get
       - name: Verify 99 levels (bot playthrough)
         run: dart run tool/validate_levels.dart
-        continue-on-error: true
-      - name: Analyze and test (reported, does not block the APKs)
+      - name: Analyze and test
         run: |
-          flutter analyze || echo "::warning::flutter analyze reported issues"
-          flutter test || echo "::warning::flutter test reported failures"
+          flutter analyze
+          flutter test
       - name: Restore upload key (only if secrets are set)
         env: { KS: "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}", KP: "${{ secrets.KEY_PROPERTIES }}" }
         run: |
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > android/shadow_delivery_upload.jks; echo "$KP" > android/key.properties; fi
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > android/shadow_delivery_upload.jks
+            echo "$KP" > android/key.properties
+          fi
       - name: Test APK (debug, Google TEST ads)
-        run: flutter build apk --debug
+        run: |
+          flutter build apk --debug
+          test -s build/app/outputs/flutter-apk/app-debug.apk
+          ls -lh build/app/outputs/flutter-apk/app-debug.apk
+          sha256sum build/app/outputs/flutter-apk/app-debug.apk
       - name: Full APK (release; real ads only if AdMob secrets exist, else test ads)
         env:
           B: ${{ secrets.ADMOB_BANNER_ID }}
@@ -41,12 +52,17 @@ jobs:
           else
             flutter build apk --release
           fi
+          test -s build/app/outputs/flutter-apk/app-release.apk
+          ls -lh build/app/outputs/flutter-apk/app-release.apk
+          sha256sum build/app/outputs/flutter-apk/app-release.apk
       - name: Rename outputs
         run: |
-          mkdir out
+          mkdir -p out
           cp build/app/outputs/flutter-apk/app-debug.apk out/ShadowDelivery-TEST-debug.apk
           cp build/app/outputs/flutter-apk/app-release.apk out/ShadowDelivery-FULL-release.apk
-          cp build/app/outputs/bundle/release/app-release.aab out/ShadowDelivery-release.aab 2>/dev/null || true
+          if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
+            cp build/app/outputs/bundle/release/app-release.aab out/ShadowDelivery-release.aab
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ShadowDelivery-APKs
