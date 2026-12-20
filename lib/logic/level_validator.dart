@@ -31,7 +31,7 @@ List<String> validateLevel(LevelConfig l) {
       e.add(p('drone at ${d.x} not on a platform'));
       continue;
     }
-    final margin = 140.0;
+    const margin = 140.0;
     if (d.x - host.first.x < margin || host.first.right - d.right < margin) {
       e.add(p('drone at ${d.x} too close to platform edge'));
     }
