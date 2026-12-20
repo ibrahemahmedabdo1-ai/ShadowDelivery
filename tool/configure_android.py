@@ -13,6 +13,8 @@ if not gradle.exists() or not manifest.exists():
     sys.exit("android/ not found - run: flutter create --platforms=android --org com.shadowdelivery --project-name shadow_delivery .")
 
 g = gradle.read_text()
+if not re.search(r"(?m)^\s*ndkVersion\s*=", g):
+    g = g.replace("android {", 'android {\n    ndkVersion = "27.0.12077973"', 1)
 if "key.properties" not in g:
     if gradle.suffix != ".kts":
         sys.exit("Groovy build.gradle detected: please use the Kotlin DSL template (flutter create generates it).")
@@ -63,9 +65,9 @@ for source in activity_candidates:
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / source.name
     source_text = source.read_text()
-    source_text, count = re.subn(r"(?m)^package\\s+[^\\r\\n]+", f"package {APP_ID}", source_text, count=1)
+    source_text, count = re.subn(r"(?m)^package\s+[^\r\n]+", f"package {APP_ID}", source_text, count=1)
     if count == 0:
-        source_text = f"package {APP_ID}\\n\\n" + source_text
+        source_text = f"package {APP_ID}\n\n" + source_text
     target.write_text(source_text)
     if source.resolve() != target.resolve():
         source.unlink()
