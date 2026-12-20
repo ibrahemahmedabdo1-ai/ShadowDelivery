@@ -20,7 +20,7 @@ void main() {
     expect(levels[15].tier, equals(2));
     expect(levels[40].tier, equals(3));
     expect(levels[70].tier, equals(4));
-    final drones = (int a, int b) => levels.sublist(a, b).fold<int>(0, (s, l) => s + l.drones.length);
+    int drones(int a, int b) => levels.sublist(a, b).fold<int>(0, (s, l) => s + l.drones.length);
     expect(drones(0, 15) < drones(15, 40), isTrue);
     expect(drones(15, 40) < drones(70, 99), isTrue);
   });
