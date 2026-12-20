@@ -49,4 +49,26 @@ if "com.google.android.gms.ads.APPLICATION_ID" not in m:
         m = m.replace("<activity", '<activity android:screenOrientation="sensorLandscape"', 1)
     manifest.write_text(m)
     print("patched", manifest)
+
+# Keep the Android launcher Activity package aligned with namespace/applicationId.
+# flutter create derives the Kotlin package from --org + --project-name, while
+# this project intentionally uses the stable application id com.shadowdelivery.game.
+activity_candidates = list((root / "app" / "src" / "main").rglob("MainActivity.kt"))
+activity_candidates += list((root / "app" / "src" / "main").rglob("MainActivity.java"))
+if not activity_candidates:
+    sys.exit("MainActivity source not found under android/app/src/main")
+for source in activity_candidates:
+    suffix = source.suffix
+    target_dir = root / "app" / "src" / "main" / ("kotlin" if suffix == ".kt" else "java") / pathlib.Path(*APP_ID.split("."))
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / source.name
+    source_text = source.read_text()
+    source_text, count = re.subn(r"(?m)^package\\s+[^\\r\\n]+", f"package {APP_ID}", source_text, count=1)
+    if count == 0:
+        source_text = f"package {APP_ID}\\n\\n" + source_text
+    target.write_text(source_text)
+    if source.resolve() != target.resolve():
+        source.unlink()
+    print("aligned launcher activity:", target.relative_to(root))
+
 print("done")
