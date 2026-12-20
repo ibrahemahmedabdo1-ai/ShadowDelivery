@@ -1,7 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
-
-import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
